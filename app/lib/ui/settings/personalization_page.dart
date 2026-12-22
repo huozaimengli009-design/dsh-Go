@@ -15,6 +15,7 @@ import '../../state/engine_control.dart';
 import '../../state/hosts_state.dart';
 import '../../state/settings_state.dart';
 import '../features/agent_presets_page.dart';
+import 'persona_page.dart';
 import '../shell/page_frame.dart';
 import 'reply_prefs_page.dart';
 import 'settings_widgets.dart';
@@ -94,6 +95,16 @@ class PersonalizationPage extends ConsumerWidget {
             SettingsTile(
               spot: SettingsIndex.entry(SettingsPageId.agentPresets),
               onTap: () => _push(context, const AgentPresetsPage()),
+            ),
+          ],
+        ),
+        SettingsSection(
+          title: '思维/人设',
+          children: [
+            SettingsTile(
+              title: '思维/人设',
+              subtitle: '五档预设、世界书、导入导出（知行版）',
+              onTap: () => _push(context, const PersonaPage()),
             ),
           ],
         ),

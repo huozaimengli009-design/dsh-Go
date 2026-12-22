@@ -125,6 +125,8 @@ import 'mention/mention_controller.dart';
 import 'mention/mention_picker.dart';
 import 'mention/mention_text_controller.dart';
 import 'model_sheet.dart';
+import 'persona_chip.dart';
+import '../../state/persona_state.dart';
 import 'run_info.dart';
 import 'slash_palette.dart';
 import 'trajectory_sheet.dart';
@@ -865,6 +867,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
           sendText = text;
       }
     }
+
+    // 思维/人设 (知行版): prepend the selected persona block + world-book
+    // hits for this message. Slash commands already returned above.
+    sendText = ref.read(personaProvider).wrap(sendText);
 
     final sessionId = await _ensureSession(isCurrent: ownsDraft);
     if (sessionId == null || !ownsDraft() || _draftKey != sessionId) return;
@@ -2671,9 +2677,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                           ),
                           keyboardInset: MediaQuery.viewInsetsOf(context).bottom,
                           footer: viewport.composerOpens && !isChild
-                              ? ComposerModelPill(
-                                  selection: sessionId == null ? pendingModel : chat?.model,
-                                  onSelected: _modelTarget(),
+                              ? Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const PersonaChip(),
+                                    const SizedBox(width: 6),
+                                    ComposerModelPill(
+                                      selection: sessionId == null ? pendingModel : chat?.model,
+                                      onSelected: _modelTarget(),
+                                    ),
+                                  ],
                                 )
                               : null,
                           tray: ComposerTrayStack.maybe(

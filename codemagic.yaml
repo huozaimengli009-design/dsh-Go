@@ -1,0 +1,48 @@
+workflows:
+  ios-unsigned:
+    name: iOS unsigned IPA
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+      vars:
+        FLUTTER_VERSION: "3.47.7"
+    scripts:
+      - name: Prepare engine
+        script: |
+          export RUNNER_TEMP="$CM_BUILD_DIR/../runner-temp"
+          mkdir -p "$RUNNER_TEMP"
+          echo "RUNNER_TEMP=$RUNNER_TEMP" >> $CM_ENV
+          bash tooling/ios/prepare-engine.sh
+          ls -la app/ios/Engine
+      - name: Install iSH build tools
+        script: |
+          brew install llvm lld
+          python3 -m venv "$RUNNER_TEMP/ish-tools"
+          "$RUNNER_TEMP/ish-tools/bin/pip" install meson==1.7.2 ninja==1.11.1.4
+          echo "PATH=$RUNNER_TEMP/ish-tools/bin:$(brew --prefix llvm)/bin:$(brew --prefix lld)/bin:$PATH" >> $CM_ENV
+      - name: Compile iSH for device
+        script: |
+          export PATH="$RUNNER_TEMP/ish-tools/bin:$(brew --prefix llvm)/bin:$(brew --prefix lld)/bin:$PATH"
+          bash tooling/ios/build-guest-addon.sh iphoneos "app/ios/Engine/build/iphoneos/guest"
+      - name: Install Flutter
+        script: |
+          archive="flutter_macos_arm64_${FLUTTER_VERSION}-stable.zip"
+          curl -fsSL -o "$RUNNER_TEMP/$archive" "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/$archive"
+          mkdir -p ~/flutter-ios-sdk
+          unzip -q "$RUNNER_TEMP/$archive" -x 'flutter/bin/cache/artifacts/engine/android-*/*' -d ~/flutter-ios-sdk
+          echo "PATH=$HOME/flutter-ios-sdk/flutter/bin:$PATH" >> $CM_ENV
+      - name: Resolve dependencies
+        script: |
+          export PATH="$HOME/flutter-ios-sdk/flutter/bin:$PATH"
+          cd app
+          flutter pub get --enforce-lockfile
+          flutter gen-l10n
+      - name: Archive unsigned IPA
+        script: |
+          export PATH="$HOME/flutter-ios-sdk/flutter/bin:$PATH"
+          bash tooling/ios/check-archive.sh
+          ls -la "$RUNNER_TEMP"
+          cp "$RUNNER_TEMP/DSH-Go-unsigned.ipa" "$CM_BUILD_DIR/DSH-Go-unsigned.ipa" || find "$RUNNER_TEMP" -name '*.ipa' -exec cp {} "$CM_BUILD_DIR/DSH-Go-unsigned.ipa" \;
+    artifacts:
+      - DSH-Go-unsigned.ipa

@@ -2347,6 +2347,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                           ref.read(currentSessionProvider.notifier).select(null);
                         },
                   onCall: isChild || isDesktop ? null : _callFromHeader,
+                  onPersona: () => showPersonaSheet(context),
                   // The title pill opens the whole session's details (on a
                   // wide window it folds and unfolds the panel beside us).
                   onTitleTap: sessionId == null ? null : () => SessionDetailPage.open(context, sessionId, toggle: true),

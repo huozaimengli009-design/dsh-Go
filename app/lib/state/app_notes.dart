@@ -13,7 +13,12 @@ final _leading = RegExp(r'^(?:<dsh-note>[\s\S]*?</dsh-note>\n?)+');
 String appNote(String note) => '$_open${note.replaceAll('</dsh-note>', r'<\/dsh-note>')}</dsh-note>';
 
 /// [text] as the person said it: the app's notes left out.
-String withoutAppNotes(String text) => text.contains(_open) ? text.replaceAll(_notes, '') : text;
+final _legacyPersona = RegExp(r'^(?:Persona / thinking preset|Standing user instruction)[\s\S]*?Begin every reply with exactly this marker[^\n]*\n(?:Reminder:[^\n]*\n)?\n---\n');
+String withoutAppNotes(String text) {
+  var out = text.contains(_open) ? text.replaceAll(_notes, '') : text;
+  out = out.replaceFirst(_legacyPersona, '');
+  return out.trimLeft();
+}
 
 /// [edited] (shown without notes) with the notes [original] began with, so an
 /// edited resend still carries them.

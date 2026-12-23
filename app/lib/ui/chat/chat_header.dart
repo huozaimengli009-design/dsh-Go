@@ -68,6 +68,7 @@ class ChatHeader extends ConsumerStatefulWidget {
     this.onTitleTap,
     this.onNewChat,
     this.onCall,
+    this.onPersona,
     this.scrolledUnder,
     this.dshSession = true,
     this.sessionId,
@@ -96,6 +97,7 @@ class ChatHeader extends ConsumerStatefulWidget {
 
   /// 「语音通话」 with this conversation; the key sits before 新对话's.
   final VoidCallback? onCall;
+  final VoidCallback? onPersona;
 
   /// Whether content has scrolled under the bar, 0..1. Drives the top fade:
   /// at rest the page is one clean surface, the fade only appears once there is
@@ -375,6 +377,21 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
                         style: headerButtonStyle,
                         gap: HeaderTrailingSlot.gap,
                       ),
+                      if (widget.onPersona != null)
+                        Padding(
+                          padding: const EdgeInsets.only(left: HeaderTrailingSlot.gap),
+                          child: SizedBox.square(
+                            dimension: 44,
+                            child: GlassSurface(
+                              tier: GlassTier.chrome,
+                              style: headerButtonStyle,
+                              circle: true,
+                              grouped: true,
+                              onTap: widget.onPersona,
+                              child: const Tooltip(message: '思维/人设', child: Center(child: Icon(Icons.psychology, size: 21))),
+                            ),
+                          ),
+                        ),
                       SmoothSize(
                         duration: AppMotion.of(context, AppMotion.quick),
                         child: widget.onCall == null

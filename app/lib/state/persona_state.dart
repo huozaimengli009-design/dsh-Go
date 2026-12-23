@@ -10,6 +10,8 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'app_notes.dart';
+
 class PersonaEntry {
   const PersonaEntry({
     required this.id,
@@ -238,7 +240,7 @@ class PersonaConfig {
   String wrap(String userText) {
     final block = injectionBlock(userText);
     if (block.isEmpty) return userText;
-    return '$block\n\n---\n$userText';
+    return '${appNote(block)}\n$userText';
   }
 }
 

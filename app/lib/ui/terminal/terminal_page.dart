@@ -228,7 +228,7 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
     final root = widget.sessionId == rootTerminalOwner;
     final revoked = root && (!state.supported || _isRevokedTab(selected));
     // HarmonyOS's own engine has no PTY and says so; asked before the first attach fails.
-    final ohos = !root && ref.watch(operatingSystemProvider) == 'ohos';
+    final ohos = !root && (ref.watch(operatingSystemProvider) == 'ohos' || ref.watch(operatingSystemProvider) == 'ios');
     final capabilities = ohos ? ref.watch(runtimeCapabilitiesProvider) : null;
     final noPty = capabilities?.value?.shell.pty == RuntimeSupport.unsupported;
 

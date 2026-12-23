@@ -40,7 +40,10 @@ workflows:
           flutter gen-l10n
       - name: Archive unsigned IPA
         script: |
-          export PATH="$HOME/flutter-ios-sdk/flutter/bin:$PATH"
+          set -e
+          export PATH="$HOME/flutter-ios-sdk/flutter/bin:$HOME/.cargo/bin:$PATH"
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.cargo/bin:$PATH"
           bash tooling/ios/check-archive.sh
           ls -la "$RUNNER_TEMP"
           cp "$RUNNER_TEMP/DSH-Go-unsigned.ipa" "$CM_BUILD_DIR/DSH-Go-unsigned.ipa" || find "$RUNNER_TEMP" -name '*.ipa' -exec cp {} "$CM_BUILD_DIR/DSH-Go-unsigned.ipa" \;
